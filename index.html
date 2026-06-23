@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>for you</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Inter:wght@200;300;400&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ink:    #04050f;
+  --deep:   #070818;
+  --mid:    #0c1030;
+  --lift:   #141840;
+  --moonwhite: #fef9ec;
+  --gold:   #f5c842;
+  --gold2:  #fde68a;
+  --purple: #c4a8ff;
+  --blue:   #a8c4ff;
+  --pink:   #ffb8d4;
+  --green:  #a8ffd4;
+  --text:   #ddd8f0;
+  --soft:   rgba(220,215,240,0.72);
+  --softer: rgba(220,215,240,0.48);
+}
+
+html { scroll-behavior: smooth; overscroll-behavior: none; }
+
+body {
+  background: var(--deep);
+  font-family: 'Inter', sans-serif;
+  font-weight: 300;
+  color: var(--text);
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+  cursor: crosshair;
+}
+
+/* ─── LAYERING ─── */
+#sky        { position: fixed; inset: 0; z-index: 0; }
+#aurora     { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+#stars-c    { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+#fx-c       { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
+#ending-c   { position: fixed; inset: 0; z-index: 5; pointer-events: none; opacity: 0; transition: opacity 3s ease; }
+#ending-c.alive { opacity: 1; }
+.moon-wrap  { position: fixed; top: 5vh; right: 7vw; z-index: 6; pointer-events: none; }
+#touch-layer{ position: fixed; inset: 0; z-index: 100; pointer-events: none; }
+.page       { position: relative; z-index: 10; }
+
+/* ─── MOON ENDING GLOW ─── */
+.moon-wrap.finale svg #moonOuter1 { transition: opacity 4s ease; }
+.moon-wrap.finale svg #moonOuter2 { transition: opacity 4s ease; }
+
+
+
+/* ─── MOON ─── */
+.moon-wrap svg { overflow: visible; }
+@keyframes moonPulse {
+  0%,100% { opacity:.18; r:72; }
+  50%     { opacity:.28; r:80; }
+}
+@keyframes moonFloat {
+  0%,100% { transform: translateY(0); }
+  50%     { transform: translateY(-14px); }
+}
+.moon-wrap { animation: moonFloat 9s ease-in-out infinite; }
+
+/* ─── AURORA ─── */
+.aurora-band {
+  position: absolute;
+  width: 120%;
+  left: -10%;
+  border-radius: 50%;
+  filter: blur(60px);
+  mix-blend-mode: screen;
+  animation: auroraDrift ease-in-out infinite;
+}
+@keyframes auroraDrift {
+  0%   { transform: translateX(-4%) scaleY(1)   rotate(-1deg); opacity:.0; }
+  15%  { opacity: 1; }
+  50%  { transform: translateX(4%)  scaleY(1.15) rotate(1deg); }
+  85%  { opacity: 1; }
+  100% { transform: translateX(-4%) scaleY(1)   rotate(-1deg); opacity:.0; }
+}
+
+/* ─── SCROLL WRAPPER ─── */
+.page {
+  max-width: 660px;
+  margin: 0 auto;
+  padding: 0 30px 160px;
+}
+
+/* ─── INTRO / HERO ─── */
+.hero {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0;
+  padding: 60px 0 80px;
+  position: relative;
+}
+
+.hero-eyebrow {
+  font-size: 10px;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: var(--purple);
+  opacity: 0;
+  animation: riseIn 1.8s cubic-bezier(.16,1,.3,1) 1.0s forwards;
+  margin-bottom: 32px;
+}
+
+.hero-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(58px, 12vw, 100px);
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--moonwhite);
+  opacity: 0;
+  animation: riseIn 2.2s cubic-bezier(.16,1,.3,1) 1.4s forwards;
+  margin-bottom: 20px;
+  text-shadow:
+    0 0 60px rgba(245,200,66,.35),
+    0 0 120px rgba(196,168,255,.18);
+}
+
+.hero-sub {
+  font-size: 11px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0;
+  animation: riseIn 1.8s cubic-bezier(.16,1,.3,1) 2.0s forwards;
+}
+
+.hero-hint {
+  position: absolute;
+  bottom: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  animation: riseIn 1.5s ease 3.2s forwards, breathe 2.8s ease-in-out 3.2s infinite;
+}
+.hero-hint-text {
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--blue);
+  opacity: .5;
+}
+.hero-hint-line {
+  width: 1px; height: 48px;
+  background: linear-gradient(to bottom, var(--blue), transparent);
+  opacity: .35;
+}
+@keyframes breathe {
+  0%,100% { transform: translateX(-50%) translateY(0); opacity:.6; }
+  50%      { transform: translateX(-50%) translateY(10px); opacity:.9; }
+}
+
+/* ─── SECTIONS ─── */
+.act {
+  padding: 90px 0 0;
+}
+.act p {
+  font-size: clamp(15.5px, 2.1vw, 17.5px);
+  line-height: 1.95;
+  color: var(--soft);
+  margin-bottom: 24px;
+  letter-spacing: 0.012em;
+}
+.act p em {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.08em;
+  font-style: italic;
+  color: var(--moonwhite);
+  opacity: .9;
+}
+
+/* word-by-word reveal */
+.act p .word {
+  display: inline;
+  opacity: 0;
+  filter: blur(4px);
+  transition: opacity .5s ease, filter .5s ease;
+}
+.act p .word.shown {
+  opacity: 1;
+  filter: blur(0);
+}
+
+/* ─── DIVIDERS ─── */
+.sparrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 64px 0 0;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 1.1s ease, transform 1.1s ease;
+}
+.sparrow.vis { opacity:1; transform:translateY(0); }
+.sparrow-star {
+  font-size: 10px;
+  color: var(--purple);
+  opacity: .5;
+  animation: twinkS 2.2s ease-in-out infinite;
+}
+.sparrow-star:nth-child(2){ animation-delay:.4s; font-size:13px; opacity:.75; }
+.sparrow-star:nth-child(3){ animation-delay:.8s; }
+@keyframes twinkS {
+  0%,100%{ opacity:.2; transform:scale(.9); }
+  50%    { opacity:.9; transform:scale(1.3); }
+}
+
+/* ─── CLOSING ─── */
+.closing {
+  padding: 110px 0 70px;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(36px);
+  transition: opacity 1.6s ease, transform 1.6s ease;
+  position: relative;
+}
+.closing.vis { opacity:1; transform:translateY(0); }
+
+.closing-glow {
+  position: absolute;
+  inset: -60px -100px;
+  background: radial-gradient(ellipse at 50% 50%, rgba(245,200,66,.08) 0%, transparent 65%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 2.5s ease 0.5s;
+}
+.closing.vis .closing-glow { opacity: 1; }
+
+.closing p {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(24px, 4.2vw, 36px);
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1.75;
+  color: var(--moonwhite);
+  text-shadow: 0 0 40px rgba(245,200,66,.25), 0 0 80px rgba(196,168,255,.15);
+  margin-bottom: 18px;
+}
+.closing-final {
+  display: block;
+  margin-top: 50px;
+  font-family: 'Inter', sans-serif;
+  font-size: 10px;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: .65;
+}
+
+/* ─── SCROLL-REVEAL base ─── */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 1.3s cubic-bezier(.16,1,.3,1), transform 1.3s cubic-bezier(.16,1,.3,1);
+}
+.reveal.vis { opacity:1; transform:translateY(0); }
+
+/* ─── TOUCH HEARTS ─── */
+.t-heart {
+  position: fixed;
+  pointer-events: none;
+  z-index: 110;
+  will-change: transform, opacity;
+  user-select: none;
+  animation: heartLife 2s cubic-bezier(.16,1,.3,1) forwards;
+}
+@keyframes heartLife {
+  0%  { opacity:0; transform: translateY(0)   scale(.3); }
+  18% { opacity:1; transform: translateY(-18px) scale(1.25); }
+  55% { opacity:.9; transform: translateY(-62px) scale(.95); filter: blur(0px); }
+  100%{ opacity:0; transform: translateY(-110px) scale(.4); filter: blur(3px); }
+}
+
+.t-spark {
+  position: fixed;
+  pointer-events: none;
+  z-index: 111;
+}
+.t-spark span {
+  position: absolute;
+  top: 0; left: 0;
+  animation: sparkOut .9s ease-out forwards;
+}
+@keyframes sparkOut {
+  0%  { opacity:1; transform:translate(0,0) scale(1.2); }
+  100%{ opacity:0; transform:var(--d) scale(0); }
+}
+
+/* ─── GLOBAL ANIMATIONS ─── */
+@keyframes riseIn {
+  from { opacity:0; transform:translateY(22px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ─── MOBILE ─── */
+@media (max-width: 480px) {
+  .moon-wrap { top: 3vh; right: 4vw; }
+  .moon-wrap svg { width: 80px; height: 80px; }
+  .page { padding: 0 22px 120px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Layered canvases -->
+<canvas id="sky"></canvas>
+<canvas id="aurora"></canvas>
+<canvas id="stars-c"></canvas>
+<canvas id="fx-c"></canvas>
+<canvas id="ending-c"></canvas>
+
+
+
+<!-- Moon -->
+<div class="moon-wrap">
+  <svg width="110" height="110" viewBox="0 0 110 110">
+    <!-- outer halo rings (JS brightens these on finale) -->
+    <circle id="moonOuter1" cx="55" cy="55" r="52" fill="none" stroke="rgba(245,200,66,.06)" stroke-width="1.5"/>
+    <circle id="moonOuter2" cx="55" cy="55" r="46" fill="none" stroke="rgba(245,200,66,.09)" stroke-width="1"/>
+    <!-- extra halo rings hidden until finale -->
+    <circle id="moonHalo1" cx="55" cy="55" r="62" fill="none" stroke="rgba(245,200,66,0)" stroke-width="1" style="transition:stroke .1s"/>
+    <circle id="moonHalo2" cx="55" cy="55" r="74" fill="none" stroke="rgba(245,200,66,0)" stroke-width="0.6" style="transition:stroke .1s"/>
+    <circle id="moonHalo3" cx="55" cy="55" r="88" fill="none" stroke="rgba(245,200,66,0)" stroke-width="0.4" style="transition:stroke .1s"/>
+    <!-- soft outer glow -->
+    <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%"   stop-color="#fef9ec" stop-opacity=".9"/>
+      <stop offset="40%"  stop-color="#fde68a" stop-opacity=".85"/>
+      <stop offset="75%"  stop-color="#f0c840" stop-opacity=".7"/>
+      <stop offset="100%" stop-color="#b8860b" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="moonHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%"   stop-color="rgba(245,200,66,.22)"/>
+      <stop offset="100%" stop-color="transparent"/>
+    </radialGradient>
+    <circle cx="55" cy="55" r="42" fill="url(#moonHalo)"/>
+    <circle cx="55" cy="55" r="32" fill="url(#moonGlow)"/>
+    <!-- craters -->
+    <circle cx="46" cy="48" r="4"   fill="rgba(160,120,0,.14)"/>
+    <circle cx="60" cy="58" r="2.5" fill="rgba(160,120,0,.11)"/>
+    <circle cx="52" cy="62" r="1.8" fill="rgba(160,120,0,.09)"/>
+    <!-- moonlight shimmer -->
+    <circle cx="55" cy="55" r="32" fill="none" stroke="rgba(255,248,200,.12)" stroke-width="0.5"/>
+  </svg>
+</div>
+
+<!-- Touch interaction layer -->
+<div id="touch-layer"></div>
+
+<div class="page">
+
+  <!-- ═══ HERO ═══ -->
+  <section class="hero">
+    <div class="hero-eyebrow">A year w you</div>
+    <h1 class="hero-title">for ptluu</h1>
+    <!-- <div class="hero-sub">touch anything &nbsp;·&nbsp; scroll slowly</div> -->
+    <div class="hero-hint">
+      <!-- <span class="hero-hint-text">read</span> -->
+      <div class="hero-hint-line"></div>
+    </div>
+  </section>
+
+  <!-- ═══ ACT I ═══ -->
+  
+    <div class="act reveal">
+       <p>One year.</p>
+       <p>I don't really know how to start this.</p>
+       <p>I kept trying to write something special for today, and every time I did, it ended up sounding wrong.</p>
+       <p>And honestly, when I think about it, the first thing that comes to my mind isn't time.</p>
+       <p>It's gratitude.</p>
+    </div>
+
+    <div class="sparrow">
+      <span class="sparrow-star">✦</span><span class="sparrow-star">✦</span><span class="sparrow-star">✦</span>
+    </div>
+
+    <div class="act reveal">
+      <p>Because out of all the random things that could have happened this year, I'm really glad one of them was us talking.</p>
+      <p>I'm glad we met.</p>
+    </div>
+
+    <div class="sparrow">
+      <span class="sparrow-star">✦</span><span class="sparrow-star">✦</span><span class="sparrow-star">✦</span>
+    </div>
+
+    <div class="act reveal">
+      <p>I'm glad we had conversations that started as simple conversations and somehow became some of my favourite parts of the day.</p>
+      <p>I'm glad there were random messages, random laughs, random moments that slowly became memories.</p>
+      <p>And I'm glad life gave me the chance to know you a little more with every passing day.</p>
+    </div>
+
+    <div class="sparrow">
+      <span class="sparrow-star">✦</span><span class="sparrow-star">✦</span><span class="sparrow-star">✦</span>
+    </div>
+
+    <div class="act reveal">
+      <p>When I look back at this year, I don't see one big moment.</p>
+      <p>I see hundreds of little ones.</p>
+    </div>
+
+    <div class="sparrow">
+      <span class="sparrow-star">✦</span><span class="sparrow-star">✦</span><span class="sparrow-star">✦</span>
+    </div>
+
+    <div class="act reveal">
+      <p>Conversations that lasted longer than expected.</p>
+      <p>Days when we laughed over absolutely nothing.</p>
+      <p>Days when we shared things that were bothering us.</p>
+      <p>Days when we simply checked if the other person was okay.</p>
+    </div>
+
+    <div class="sparrow">
+      <span class="sparrow-star">✦</span><span class="sparrow-star">✦</span><span class="sparrow-star">✦</span>
+    </div>
+
+    <div class="act reveal">
+      <p><em>Small moments.</em></p>
+      <p>But somehow those small moments became something really precious.</p>
+    </div>
+
+    <div class="sparrow">
+      <span class="sparrow-star">✦</span><span class="sparrow-star">✦</span><span class="sparrow-star">✦</span>
+    </div>
+
+    <div class="act reveal">
+      <p>You know what's funny?</p>
+      <p>Most people probably wouldn't understand why those moments matter so much.</p>
+      <p>Because from the outside they look ordinary.</p>
+    </div>
+
+    <div class="sparrow">
+      <span class="sparrow-star">✦</span><span class="sparrow-star">✦</span><span class="sparrow-star">✦</span>
+    </div>
+
+    <div class="act reveal">
+      <p>Just messages.</p>
+      <p>Just conversations.</p>
+      <p>Just another day.</p>
+      <p>But for me they never felt ordinary.</p>
+    </div>
+
+    <div class="sparrow">
+      <span class="sparrow-star">✦</span><span class="sparrow-star">✦</span><span class="sparrow-star">✦</span>
+    </div>
+
+    <div class="act reveal">
+      <p>Because they had you in them.</p>
+      <p>And somehow that always made them special.</p>
+    </div>
+
+    <div class="sparrow">
+      <span class="sparrow-star">✦</span><span class="sparrow-star">✦</span><span class="sparrow-star">✦</span>
+    </div>
+
+    <div class="act reveal">
+      <p>This year wasn't only about happy moments.</p>
+      <p>There were misunderstandings too.</p>
+      <p>There were times when both of us overthought things.</p>
+      <p>Times when emotions got mixed up.</p>
+      <p>Times when words didn't come out exactly the way we wanted them to.</p>
+    </div>
+
+    <div class="sparrow">
+      <span class="sparrow-star">✦</span><span class="sparrow-star">✦</span><span class="sparrow-star">✦</span>
+    </div>
+
+    <div class="act reveal">
+      <p>But when I think about those moments now, I don't see them as bad memories.</p>
+      <p>I see them as proof that we cared.</p>
+    </div>
+
+    <div class="sparrow">
+      <span class="sparrow-star">✦</span><span class="sparrow-star">✦</span><span class="sparrow-star">✦</span>
+    </div>
+
+    <div class="act reveal">
+      <p>Because people don't overthink things they don't care about.</p>
+      <p>People don't worry this much about people who don't matter.</p>
+    </div>
+
+    <div class="sparrow">
+      <span class="sparrow-star">✦</span><span class="sparrow-star">✦</span><span class="sparrow-star">✦</span>
+    </div>
+
+    <div class="act reveal">
+      <p>And somehow, even after every misunderstanding, we still found our way back to talking.</p>
+      <p>Still found our way back to understanding each other.</p>
+      <p>And I think that's something beautiful.</p>
+    </div>
+
+    <div class="sparrow">
+      <span class="sparrow-star">✦</span><span class="sparrow-star">✦</span><span class="sparrow-star">✦</span>
+    </div>
+
+    <div class="act reveal">
+      <p>One thing I want you to know is that you never have to be perfect.</p>
+      <p>You don't have to have everything figured out.</p>
+      <p>You don't have to carry every burden alone.</p>
+      <p>You don't have to apologise for every little thing.</p>
+    </div>
+
+    <div class="sparrow">
+      <span class="sparrow-star">✦</span><span class="sparrow-star">✦</span><span class="sparrow-star">✦</span>
+    </div>
+
+    <div class="act reveal">
+      <p>You don't have to be strong every single day.</p>
+      <p>You're allowed to have difficult days.</p>
+      <p>You're allowed to feel confused.</p>
+      <p>You're allowed to feel overwhelmed.</p>
+    </div>
+
+    <div class="sparrow">
+      <span class="sparrow-star">✦</span><span class="sparrow-star">✦</span><span class="sparrow-star">✦</span>
+    </div>
+
+    <div class="act reveal">
+      <p>And even then, you're still the same wonderful person you've always been.</p>
+    </div>
+
+    <div class="sparrow">
+      <span class="sparrow-star">✦</span><span class="sparrow-star">✦</span><span class="sparrow-star">✦</span>
+    </div>
+
+    <div class="act reveal">
+      <p>I genuinely hope this next year is kinder to you.</p>
+      <p>I hope you laugh more.</p>
+      <p>I hope you worry less.</p>
+      <p>I hope your days feel lighter.</p>
+    </div>
+
+    <div class="sparrow">
+      <span class="sparrow-star">✦</span><span class="sparrow-star">✦</span><span class="sparrow-star">✦</span>
+    </div>
+
+    <div class="act reveal">
+      <p>I hope you achieve the things you've been working for.</p>
+      <p>I hope you become even happier than you are today.</p>
+      <p>And most importantly,</p>
+      <p>I hope you always remember how much goodness there is inside you.</p>
+    </div>
+
+    <div class="sparrow">
+      <span class="sparrow-star">✦</span><span class="sparrow-star">✦</span><span class="sparrow-star">✦</span>
+    </div>
+
+    <div class="act reveal">
+      <p>Because it's one of the first things I noticed about you.</p>
+      <p>And one of the things I admire most.</p>
+    </div>
+
+    <div class="sparrow">
+      <span class="sparrow-star">✦</span><span class="sparrow-star">✦</span><span class="sparrow-star">✦</span>
+    </div>
+
+    <div class="act reveal">
+      <p>If I had to describe this year in one sentence, I think it would simply be this:</p>
+      <p>I'm really grateful that you were part of it.</p>
+    </div>
+
+    <div class="sparrow">
+      <span class="sparrow-star">✦</span><span class="sparrow-star">✦</span><span class="sparrow-star">✦</span>
+    </div>
+
+    <div class="act reveal">
+      <p>Because no matter how many memories this year gave me,</p>
+      <p>the best ones somehow always have you somewhere in them.</p>
+    </div>
+
+    <!-- ═══ CLOSING ═══ -->
+    <div class="closing">
+      <div class="closing-glow"></div>
+      <p>Happy One Year, My Dear ❤️</p>
+      <p>Thank you for every conversation, every smile, every memory and every moment.</p>
+      <p>Out of all the beautiful things this year gave me,</p>
+      <span class="closing-final">you will always be my favourite. ❤️</span>
+    </div>
+
+</div><!-- /page -->
+
+<script>
+// ═══════════════════════════════════════════════
+//  UNIVERSE
+// ═══════════════════════════════════════════════
+const skyC    = document.getElementById('sky');
+const auroraC = document.getElementById('aurora');
+const starsC  = document.getElementById('stars-c');
+const fxC     = document.getElementById('fx-c');
+const skyX    = skyC.getContext('2d');
+const auroX   = auroraC.getContext('2d');
+const starX   = starsC.getContext('2d');
+const fxX     = fxC.getContext('2d');
+
+let W, H, tick = 0, scrollY = 0;
+function resize() {
+  [skyC, auroraC, starsC, fxC].forEach(c => {
+    c.width  = W = window.innerWidth;
+    c.height = H = window.innerHeight;
+  });
+}
+resize();
+window.addEventListener('resize', resize);
+
+// ─── STARS ───────────────────────────────────
+const STARS = Array.from({length: 340}, () => ({
+  x:  Math.random(),
+  y:  Math.random() * 0.9,
+  r:  Math.pow(Math.random(), 2) * 1.8 + 0.15,
+  ph: Math.random() * Math.PI * 2,
+  sp: Math.random() * 0.014 + 0.004,
+  hue:['#ffffff','#dce8ff','#ffe0cc','#e0d0ff','#ccffee'][~~(Math.random()*5)]
+}));
+
+// ─── SHOOTING STARS ──────────────────────────
+const SHOOTS = [];
+function spawnShoot() {
+  SHOOTS.push({
+    x:  0.1 + Math.random() * 0.7,
+    y:  0.02 + Math.random() * 0.25,
+    len: 0.12 + Math.random() * 0.18,
+    sp: 0.003 + Math.random() * 0.003,
+    t:  0,
+    life: 0.55 + Math.random() * 0.35,
+    angle: 0.3 + Math.random() * 0.5,
+    w:  1 + Math.random() * 1.2
+  });
+  setTimeout(spawnShoot, 4000 + Math.random() * 9000);
+}
+spawnShoot();
+
+// ─── FIREFLIES ───────────────────────────────
+const FLIES = Array.from({length: 28}, () => ({
+  x: Math.random(),
+  y: 0.35 + Math.random() * 0.6,
+  vx:(Math.random()-.5)*.0003,
+  vy:(Math.random()-.5)*.0002,
+  ph: Math.random()*Math.PI*2,
+  sz: 1.2 + Math.random()*2.8,
+  col:['#f5c842','#a8ffd4','#a8c4ff','#ffb8d4','#c4a8ff'][~~(Math.random()*5)]
+}));
+
+// ─── DUST MOTES ──────────────────────────────
+const MOTES = Array.from({length: 55}, () => ({
+  x:  Math.random(),
+  y:  Math.random(),
+  r:  0.3 + Math.random()*1.6,
+  ph: Math.random()*Math.PI*2,
+  sp: Math.random()*.006+.002,
+  dr:(Math.random()-.5)*.00015,
+  col:['#c4a8ff','#a8c4ff','#f5c842'][~~(Math.random()*3)]
+}));
+
+// ─── DRAW LOOP ───────────────────────────────
+function drawSky() {
+  const g = skyX.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,   '#04050f');
+  g.addColorStop(0.45,'#07081a');
+  g.addColorStop(0.8, '#0c1030');
+  g.addColorStop(1,   '#141840');
+  skyX.fillStyle = g;
+  skyX.fillRect(0,0,W,H);
+
+  // nebulae
+  [
+    {x:.15,y:.12,r:360,c:'rgba(100,55,200,.055)'},
+    {x:.78,y:.22,r:280,c:'rgba(50,90,220,.045)'},
+    {x:.45,y:.65,r:220,c:'rgba(150,70,210,.038)'},
+    {x:.88,y:.75,r:180,c:'rgba(60,160,180,.03)'}
+  ].forEach(n=>{
+    const ng = skyX.createRadialGradient(n.x*W,n.y*H,0,n.x*W,n.y*H,n.r);
+    ng.addColorStop(0,n.c); ng.addColorStop(1,'transparent');
+    skyX.fillStyle=ng; skyX.fillRect(0,0,W,H);
+  });
+}
+
+function drawAurora(t) {
+  auroX.clearRect(0,0,W,H);
+  const bands = [
+    {y:.18,h:.22,c1:'rgba(100,60,200,.07)',c2:'rgba(60,120,200,.05)',sp:.0004,ph:0},
+    {y:.28,h:.18,c1:'rgba(60,180,140,.055)',c2:'rgba(60,120,200,.045)',sp:.0003,ph:2.1},
+    {y:.08,h:.14,c1:'rgba(160,80,220,.05)',c2:'rgba(80,60,180,.04)',sp:.0005,ph:4.3}
+  ];
+  bands.forEach(b=>{
+    const warp = Math.sin(t*b.sp+b.ph)*0.04;
+    const yPos = (b.y + warp) * H;
+    const hgt  = b.h * H;
+    const ag = auroX.createLinearGradient(0,yPos,0,yPos+hgt);
+    ag.addColorStop(0,'transparent');
+    ag.addColorStop(.3,b.c1);
+    ag.addColorStop(.7,b.c2);
+    ag.addColorStop(1,'transparent');
+    // subtle horizontal shimmer
+    const sx = Math.sin(t*b.sp*.7)*W*.06;
+    auroX.save();
+    auroX.translate(sx,0);
+    auroX.fillStyle=ag;
+    auroX.fillRect(-W*.1,yPos,W*1.2,hgt);
+    auroX.restore();
+  });
+}
+
+function drawStars(t) {
+  starX.clearRect(0,0,W,H);
+  STARS.forEach(s=>{
+    s.ph += s.sp;
+    const a   = .35 + .65 * Math.abs(Math.sin(s.ph));
+    const sz  = s.r * (.7 + .45*Math.abs(Math.sin(s.ph*.65)));
+    const yy  = s.y*H - scrollY*.03;
+    starX.save();
+    starX.globalAlpha = a;
+    starX.shadowBlur  = sz * 5;
+    starX.shadowColor = s.hue;
+    starX.fillStyle   = s.hue;
+    starX.beginPath();
+    starX.arc(s.x*W, yy, sz, 0, Math.PI*2);
+    starX.fill();
+    starX.restore();
+  });
+
+  // shooting stars
+  for(let i=SHOOTS.length-1;i>=0;i--){
+    const s=SHOOTS[i];
+    s.t += s.sp;
+    if(s.t > s.life){SHOOTS.splice(i,1);continue;}
+    const prog = s.t/s.life;
+    const ax = (s.x + Math.cos(s.angle)*prog*s.len)*W;
+    const ay = (s.y + Math.sin(s.angle)*prog*s.len)*H;
+    const bx = ax - Math.cos(s.angle)*s.len*W*.4;
+    const by = ay - Math.sin(s.angle)*s.len*H*.4;
+    const trail = starX.createLinearGradient(bx,by,ax,ay);
+    const fade = prog < .5 ? prog*2 : (1-prog)*2;
+    trail.addColorStop(0,'transparent');
+    trail.addColorStop(.6,`rgba(255,248,220,${fade*.5})`);
+    trail.addColorStop(1,`rgba(255,248,240,${fade})`);
+    starX.save();
+    starX.strokeStyle = trail;
+    starX.lineWidth   = s.w;
+    starX.lineCap     = 'round';
+    starX.beginPath();
+    starX.moveTo(bx,by); starX.lineTo(ax,ay);
+    starX.stroke();
+    starX.restore();
+  }
+}
+
+function drawFX(t) {
+  fxX.clearRect(0,0,W,H);
+
+  // fireflies
+  FLIES.forEach(f=>{
+    f.ph += .018;
+    f.x += f.vx + Math.sin(t*.0006+f.ph)*.00025;
+    f.y += f.vy + Math.cos(t*.0004+f.ph)*.00018;
+    if(f.x<0)f.x=1; if(f.x>1)f.x=0;
+    if(f.y<.28)f.vy=Math.abs(f.vy)*.8;
+    if(f.y>1)  f.y=.3;
+    const a = .25 + .75 * Math.abs(Math.sin(t*.0012+f.ph));
+    fxX.save();
+    fxX.globalAlpha = a*.9;
+    fxX.shadowBlur  = f.sz*9;
+    fxX.shadowColor = f.col;
+    fxX.fillStyle   = f.col;
+    fxX.beginPath();
+    fxX.arc(f.x*W, f.y*H, f.sz, 0, Math.PI*2);
+    fxX.fill();
+    fxX.restore();
+  });
+
+  // dust motes
+  MOTES.forEach(m=>{
+    m.ph += m.sp;
+    m.x  += m.dr;
+    if(m.x<0)m.x=1; if(m.x>1)m.x=0;
+    const a = .08 + .22*Math.abs(Math.sin(m.ph));
+    fxX.save();
+    fxX.globalAlpha = a;
+    fxX.shadowBlur  = 8;
+    fxX.shadowColor = m.col;
+    fxX.fillStyle   = m.col;
+    fxX.beginPath();
+    fxX.arc(m.x*W, m.y*H, m.r, 0, Math.PI*2);
+    fxX.fill();
+    fxX.restore();
+  });
+}
+
+// ─── CANVAS BUTTERFLIES ──────────────────────
+const BFLIES = Array.from({length:7},(_,i)=>({
+  x: Math.random()*W,
+  y: 80+Math.random()*(H*.7),
+  vx:(Math.random()-.5)*.9,
+  vy:(Math.random()-.5)*.55,
+  ph: Math.random()*Math.PI*2,
+  wing:0,
+  wsp:.06+Math.random()*.06,
+  sz:7+Math.random()*7,
+  col:['#c4a8ff','#ffb8d4','#a8c4ff','#f5c842','#a8ffd4'][i%5],
+  alpha:.3+Math.random()*.45
+}));
+
+function drawButterfly(cx,b,t){
+  const wx = b.x, wy = b.y;
+  const wing = Math.sin(b.wing);
+  const s    = b.sz;
+  cx.save();
+  cx.globalAlpha = b.alpha * (.5+.5*Math.abs(Math.sin(t*.001+b.ph)));
+  cx.fillStyle   = b.col;
+  cx.shadowBlur  = s*2;
+  cx.shadowColor = b.col;
+
+  // left wings
+  cx.save();
+  cx.translate(wx,wy);
+  cx.scale(-Math.abs(wing)+.05, 1);
+  cx.beginPath();
+  cx.ellipse(-s*.6, -s*.3, s*.9, s*.55, -0.4, 0, Math.PI*2);
+  cx.fill();
+  cx.beginPath();
+  cx.ellipse(-s*.4, s*.25, s*.65, s*.4, 0.5, 0, Math.PI*2);
+  cx.fill();
+  cx.restore();
+
+  // right wings
+  cx.save();
+  cx.translate(wx,wy);
+  cx.scale(Math.abs(wing)+.05, 1);
+  cx.beginPath();
+  cx.ellipse(s*.6, -s*.3, s*.9, s*.55, 0.4, 0, Math.PI*2);
+  cx.fill();
+  cx.beginPath();
+  cx.ellipse(s*.4, s*.25, s*.65, s*.4, -0.5, 0, Math.PI*2);
+  cx.fill();
+  cx.restore();
+
+  // body
+  cx.fillStyle = 'rgba(255,255,255,.35)';
+  cx.shadowBlur = 4;
+  cx.beginPath();
+  cx.ellipse(wx, wy, s*.12, s*.55, 0, 0, Math.PI*2);
+  cx.fill();
+  cx.restore();
+}
+
+function moveBflies(t){
+  BFLIES.forEach(b=>{
+    b.wing += b.wsp;
+    b.ph   += .012;
+    b.x += b.vx + Math.sin(b.ph*.7)*.35;
+    b.y += b.vy + Math.cos(b.ph*.5)*.22;
+    if(b.x<-60) b.x=W+30;
+    if(b.x>W+60) b.x=-30;
+    if(b.y<40)   b.vy= Math.abs(b.vy)*.8;
+    if(b.y>H*.88)b.vy=-Math.abs(b.vy)*.8;
+  });
+}
+
+// ─── MAIN LOOP ───────────────────────────────
+let frame=0;
+function loop(ts){
+  tick = ts||0;
+
+  if(frame%4===0) drawSky();
+  drawAurora(tick);
+  drawStars(tick);
+
+  fxX.clearRect(0,0,W,H);
+  drawFX(tick);
+  BFLIES.forEach(b=>drawButterfly(fxX,b,tick));
+  moveBflies(tick);
+
+  // ending golden particles
+  if(endingActive) drawEnding(ts);
+
+  frame++;
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// ═══════════════════════════════════════════════
+//  ENDING PARTICLE SYSTEM  (golden rising embers)
+// ═══════════════════════════════════════════════
+const endC  = document.getElementById('ending-c');
+const endX  = endC.getContext('2d');
+// sync size
+function resizeEnd(){ endC.width=W; endC.height=H; }
+resizeEnd();
+window.addEventListener('resize', resizeEnd);
+
+let endingActive   = false;
+let endingTriggered= false;
+let endParticles   = [];
+
+// Particle factory — born at bottom, drift upward
+function makeEmber(){
+  const x  = Math.random() * W;
+  const spd= 0.18 + Math.random() * 0.55;       // px / frame-ms-fraction
+  const col= Math.random() < .72
+    ? `hsl(${42+Math.random()*18},${85+~~(Math.random()*15)}%,${65+~~(Math.random()*25)}%)`  // golds
+    : `hsl(${270+Math.random()*30},${60+~~(Math.random()*20)}%,${70+~~(Math.random()*20)}%)`; // purples
+  return {
+    x, y: H + 10 + Math.random()*120,
+    vx: (Math.random()-.5)*0.45,
+    vy: -(spd),
+    r:  0.3 + Math.random()*2.6,
+    alpha: 0,
+    maxA: 0.35 + Math.random()*0.60,
+    phase: Math.random()*Math.PI*2,
+    wobble: (Math.random()-.5)*0.006,
+    col,
+    born: false
+  };
+}
+
+function spawnEndingWave(){
+  // 800 particles staggered — dense enough to look like rising stardust
+  for(let i=0;i<800;i++){
+    const p = makeEmber();
+    p.delay = i * 5;
+    endParticles.push(p);
+  }
+}
+
+let endStart = 0;
+function drawEnding(ts){
+  if(!endingActive) return;
+  endX.clearRect(0,0,W,H);
+
+  const elapsed = ts - endStart;
+  let allGone = true;
+
+  endParticles.forEach(p=>{
+    if(elapsed < p.delay) { allGone=false; return; }
+    if(!p.born){ p.born=true; }
+
+    p.phase += 0.022;
+    p.x  += p.vx + Math.sin(p.phase)*p.wobble*W;
+    p.y  += p.vy;
+    p.alpha = Math.min(p.alpha + 0.018, p.maxA);
+
+    // fade out as they reach top quarter
+    const fadeZone = H * 0.22;
+    if(p.y < fadeZone) p.alpha -= 0.012;
+
+    if(p.alpha <= 0 || p.y < -20) {
+      // recycle — born fresh from the bottom, keeps the field alive
+      Object.assign(p, makeEmber());
+      p.delay = 0; p.born = true;
+      return;
+    }
+    allGone = false;
+
+    endX.save();
+    endX.globalAlpha = p.alpha;
+    endX.shadowBlur  = p.r * 7;
+    endX.shadowColor = p.col;
+    endX.fillStyle   = p.col;
+    endX.beginPath();
+    endX.arc(p.x, p.y, p.r, 0, Math.PI*2);
+    endX.fill();
+    endX.restore();
+  });
+}
+
+// ─── MOON FINALE ────────────────────────────────
+function triggerMoonFinale(){
+  const wrap = document.querySelector('.moon-wrap');
+  wrap.classList.add('finale');
+
+  // Animate halo rings appearing one by one
+  const halos = [
+    {id:'moonOuter1', stroke:'rgba(245,200,66,.22)', delay:0},
+    {id:'moonOuter2', stroke:'rgba(245,200,66,.30)', delay:400},
+    {id:'moonHalo1',  stroke:'rgba(245,200,66,.14)', delay:800},
+    {id:'moonHalo2',  stroke:'rgba(245,200,66,.09)', delay:1400},
+    {id:'moonHalo3',  stroke:'rgba(245,200,66,.06)', delay:2200},
+  ];
+  halos.forEach(h=>{
+    setTimeout(()=>{
+      const el = document.getElementById(h.id);
+      if(el) el.setAttribute('stroke', h.stroke);
+    }, h.delay);
+  });
+
+  // Also pump the radialGradient fill slightly brighter
+  // by adding a CSS filter glow to the whole moon-wrap
+  setTimeout(()=>{
+    const svg = wrap.querySelector('svg');
+    svg.style.transition = 'filter 3s ease';
+    svg.style.filter = 'drop-shadow(0 0 28px rgba(245,200,66,.55)) drop-shadow(0 0 70px rgba(245,200,66,.25))';
+  }, 600);
+}
+
+// ═══════════════════════════════════════════════
+//  GENERATIVE MUSIC  (Web Audio API)
+//  A slow, warm C-major-7th pad + gentle melody
+// ═══════════════════════════════════════════════
+let audioCtx = null;
+let musicStarted = false;
+
+function startMusic(){
+  if(musicStarted) return;
+  musicStarted = true;
+
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const master = audioCtx.createGain();
+  master.gain.setValueAtTime(0, audioCtx.currentTime);
+  master.gain.linearRampToValueAtTime(0.18, audioCtx.currentTime + 6); // slow fade in
+  master.connect(audioCtx.destination);
+
+  // ── Reverb (convolver via noise impulse) ──
+  function makeReverb(dur=3.5, decay=2.2){
+    const len = audioCtx.sampleRate * dur;
+    const buf = audioCtx.createBuffer(2, len, audioCtx.sampleRate);
+    for(let c=0;c<2;c++){
+      const d = buf.getChannelData(c);
+      for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len, decay);
+    }
+    const conv = audioCtx.createConvolver();
+    conv.buffer = buf;
+    return conv;
+  }
+  const reverb = makeReverb(4, 2.5);
+  reverb.connect(master);
+
+  const dryGain = audioCtx.createGain(); dryGain.gain.value = 0.25; dryGain.connect(master);
+  const wetGain = audioCtx.createGain(); wetGain.gain.value = 0.75; wetGain.connect(reverb);
+
+  // ── Soft oscillator voice ──
+  function voice(freq, type='sine', vol=0.12, startDelay=0, duration=8){
+    const osc  = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type      = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0, audioCtx.currentTime + startDelay);
+    gain.gain.linearRampToValueAtTime(vol, audioCtx.currentTime + startDelay + 2.5);
+    gain.gain.linearRampToValueAtTime(vol*.85, audioCtx.currentTime + startDelay + duration - 2);
+    // don't stop these — they loop via scheduling
+    osc.connect(gain);
+    gain.connect(dryGain);
+    gain.connect(wetGain);
+    osc.start(audioCtx.currentTime + startDelay);
+    return {osc, gain};
+  }
+
+  // C major 7th chord: C3 E3 G3 B3  (soft pad layer)
+  // Frequencies: C3=130.8, E3=164.8, G3=196.0, B3=246.9
+  // + octave above for shimmer
+  const PAD = [
+    {f:130.81, v:0.10, d:0},
+    {f:164.81, v:0.08, d:0.4},
+    {f:196.00, v:0.08, d:0.9},
+    {f:246.94, v:0.06, d:1.5},
+    {f:261.63, v:0.05, d:2.2},   // C4
+    {f:329.63, v:0.04, d:3.0},   // E4 shimmer
+  ];
+  PAD.forEach(p=> voice(p.f,'sine',p.v,p.d,999));
+
+  // ── Slow melodic line (pentatonic, sparse) ──
+  // Notes: E4 G4 A4 B4 E5 — spacious timing
+  const MELODY = [
+    {f:329.63, t:4.0,  v:0.055, dur:3.0},
+    {f:392.00, t:8.5,  v:0.048, dur:2.5},
+    {f:440.00, t:13.0, v:0.052, dur:3.2},
+    {f:493.88, t:18.0, v:0.044, dur:2.8},
+    {f:329.63, t:23.5, v:0.050, dur:3.5},
+    {f:392.00, t:29.0, v:0.045, dur:2.6},
+    {f:523.25, t:35.0, v:0.040, dur:3.0},   // C5 — highest note, quietly
+    {f:440.00, t:41.0, v:0.048, dur:3.8},
+    {f:329.63, t:48.0, v:0.042, dur:4.0},
+  ];
+  MELODY.forEach(m=>{
+    const osc  = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(m.f, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0, audioCtx.currentTime + m.t);
+    gain.gain.linearRampToValueAtTime(m.v, audioCtx.currentTime + m.t + 0.6);
+    gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + m.t + m.dur);
+    osc.connect(gain);
+    gain.connect(dryGain);
+    gain.connect(wetGain);
+    osc.start(audioCtx.currentTime + m.t);
+    osc.stop(audioCtx.currentTime + m.t + m.dur + 0.1);
+  });
+
+  // ── Very quiet low pulse (heartbeat feel, every ~3s) ──
+  function pulse(){
+    if(!audioCtx) return;
+    const osc  = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = 65.41; // C2
+    gain.gain.setValueAtTime(0, audioCtx.currentTime);
+    gain.gain.linearRampToValueAtTime(0.055, audioCtx.currentTime + 0.15);
+    gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 1.2);
+    osc.connect(gain); gain.connect(master);
+    osc.start(); osc.stop(audioCtx.currentTime + 1.3);
+    setTimeout(pulse, 3200 + Math.random()*800);
+  }
+  setTimeout(pulse, 2000);
+}
+
+// ─── FULL FINALE TRIGGER ──────────────────────
+let finaleFired = false;
+function triggerFinale(){
+  if(finaleFired) return;
+  finaleFired = true;
+
+  // 1. Golden stardust particles — automatic, immediate
+  endingActive = true;
+  endStart     = performance.now();
+  endC.classList.add('alive');
+  spawnEndingWave();
+
+  // 2. Moon brightens
+  triggerMoonFinale();
+}
+
+// ═══════════════════════════════════════════════
+//  SCROLL & REVEAL
+// ═══════════════════════════════════════════════
+function checkReveal(){
+  document.querySelectorAll('.reveal,.sparrow,.closing').forEach(el=>{
+    const r=el.getBoundingClientRect();
+    if(r.top < window.innerHeight*.87){
+      el.classList.add('vis');
+      if(el.classList.contains('closing')) triggerFinale();
+    }
+  });
+}
+window.addEventListener('scroll',()=>{ scrollY=window.scrollY; checkReveal(); },{passive:true});
+setTimeout(checkReveal,200);
+
+
+
+// ═══════════════════════════════════════════════
+//  TOUCH / CLICK MAGIC
+// ═══════════════════════════════════════════════
+const HEARTS = ['♡','♥','❤','🤍','💜','🩷','💛'];
+const SPARKS  = ['✦','✧','⋆','·','✸','✺','˚','⁎'];
+const SPKCOLS = ['#f5c842','#c4a8ff','#a8c4ff','#ffb8d4','#ffffff','#a8ffd4'];
+
+function heart(x,y){
+  const el=document.createElement('div');
+  el.className='t-heart';
+  el.textContent=HEARTS[~~(Math.random()*HEARTS.length)];
+  const sz=16+Math.random()*16;
+  el.style.cssText=`left:${x-sz/2}px;top:${y-sz/2}px;font-size:${sz}px;color:${SPKCOLS[~~(Math.random()*SPKCOLS.length)]};`;
+  document.getElementById('touch-layer').appendChild(el);
+  setTimeout(()=>{burst(x,y-50); el.remove();},1100);
+}
+
+function burst(x,y){
+  const wrap=document.createElement('div');
+  wrap.className='t-spark';
+  wrap.style.cssText=`left:${x}px;top:${y}px;`;
+  const n=8+~~(Math.random()*6);
+  for(let i=0;i<n;i++){
+    const s=document.createElement('span');
+    s.textContent=SPARKS[~~(Math.random()*SPARKS.length)];
+    const ang=(Math.PI*2/n)*i+Math.random()*.5;
+    const d=28+Math.random()*55;
+    const dx=Math.cos(ang)*d, dy=Math.sin(ang)*d;
+    s.style.cssText=`
+      color:${SPKCOLS[~~(Math.random()*SPKCOLS.length)]};
+      font-size:${7+Math.random()*9}px;
+      animation-delay:${Math.random()*.15}s;
+      --d:translate(${dx}px,${dy}px) scale(0);
+    `;
+    wrap.appendChild(s);
+  }
+  document.getElementById('touch-layer').appendChild(wrap);
+  setTimeout(()=>wrap.remove(),1100);
+}
+
+let lt=0;
+function onInteract(x,y){
+  const now=Date.now();
+  if(now-lt<90)return; lt=now;
+  heart(x,y);
+}
+document.addEventListener('click',e=>onInteract(e.clientX,e.clientY));
+document.addEventListener('touchstart',e=>{
+  [...e.touches].slice(0,2).forEach(t=>onInteract(t.clientX,t.clientY));
+},{passive:true});
+
+// sparkles on scroll
+let lss=0;
+window.addEventListener('scroll',()=>{
+  const now=Date.now();
+  if(now-lss>350){
+    lss=now;
+    burst(
+      100+Math.random()*(window.innerWidth-200),
+      80+Math.random()*(window.innerHeight-160)
+    );
+  }
+},{passive:true});
+</script>
+</body>
+</html>
